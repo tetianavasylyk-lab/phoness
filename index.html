@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Phone Packages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#05070c;
+    --bg-1:#0b0f1a;
+    --glass:rgba(255,255,255,0.045);
+    --glass-strong:rgba(255,255,255,0.08);
+    --stroke:rgba(255,255,255,0.09);
+    --stroke-soft:rgba(255,255,255,0.05);
+    --ink:#eef1f6;
+    --ink-dim:#7c869c;
+    --mint:#33ffb0;
+    --mint-dim:#1c8f68;
+    --violet:#8a6bff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg-0);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    overflow:hidden;
+  }
+  .stage{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(138,107,255,0.10), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(51,255,176,0.08), transparent 45%),
+      var(--bg-0);
+  }
+  .frame{
+    position:relative;
+    width:min(430px, 100vw, calc(100vh * 9 / 16));
+    height:min(calc(430px * 16 / 9), 100vh, calc(100vw * 16 / 9));
+    aspect-ratio:9/16;
+    background:linear-gradient(180deg,var(--bg-1),var(--bg-0) 70%);
+    border-radius:44px;
+    overflow:hidden;
+    box-shadow:0 60px 120px -40px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  @media (max-width:480px){
+    .frame{ border-radius:28px; }
+  }
+
+  .blob{
+    position:absolute; border-radius:50%; filter:blur(60px); pointer-events:none; z-index:0;
+    animation:drift 16s ease-in-out infinite alternate;
+  }
+  .blob.a{width:220px;height:220px; background:rgba(138,107,255,0.20); top:-60px; left:-60px;}
+  .blob.b{width:260px;height:260px; background:rgba(51,255,176,0.16); bottom:-80px; right:-60px; animation-delay:-6s;}
+  @keyframes drift{
+    from{ transform:translate(0,0) scale(1); }
+    to{ transform:translate(20px,-16px) scale(1.12); }
+  }
+
+  .topbar{
+    width:100%;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 22px;
+    z-index:20;
+    flex:0 0 auto;
+  }
+  .dot{
+    width:11px;height:11px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff, var(--mint) 60%, var(--mint-dim));
+    box-shadow:0 0 14px rgba(51,255,176,0.7);
+  }
+  .cart-btn{
+    position:relative;
+    width:46px;height:46px;border-radius:16px;
+    background:var(--glass);
+    border:1px solid var(--stroke);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:transform .18s ease, background .18s ease;
+  }
+  .cart-btn:active{ transform:scale(0.92); }
+  .cart-btn svg{width:20px;height:20px;stroke:var(--ink);}
+  .cart-badge{
+    position:absolute; top:-6px; right:-6px;
+    min-width:20px;height:20px;padding:0 5px;
+    border-radius:10px;
+    background:var(--mint);
+    color:#04140d;
+    font-family:'Sora',sans-serif; font-weight:700; font-size:11px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 12px rgba(51,255,176,0.7);
+    transform:scale(0);
+    transition:transform .3s cubic-bezier(.34,1.6,.64,1);
+  }
+  .cart-badge.show{ transform:scale(1); }
+
+  .content{
+    position:absolute; inset:0; z-index:5;
+    display:flex; flex-direction:column; align-items:stretch;
+    justify-content:flex-start;
+    padding-top:118px;
+    gap:20px;
+  }
+  .heading{
+    flex:0 0 auto;
+    text-align:center;
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:0.3px;
+    color:var(--ink);
+    margin:0;
+    text-shadow:0 0 30px rgba(51,255,176,0.18);
+  }
+
+  .carousel{
+    position:relative;
+    flex:0 0 auto;
+    height:334px;
+    display:flex; align-items:center;
+    overflow-x:auto; overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    padding:0 calc(50% - 92px);
+    scrollbar-width:none;
+  }
+  .carousel::-webkit-scrollbar{ display:none; }
+  .slot{
+    flex:0 0 184px;
+    scroll-snap-align:center;
+    display:flex; align-items:center; justify-content:center;
+    perspective:900px;
+  }
+  .phone{
+    position:relative;
+    width:152px; height:314px;
+    border-radius:32px;
+    border:1px solid var(--stroke);
+    box-shadow:0 30px 55px -20px rgba(0,0,0,0.75);
+    cursor:pointer;
+    transform-style:preserve-3d;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, opacity .35s ease;
+    overflow:hidden;
+    background:var(--bg-1);
+  }
+  .phone .photo{
+    position:absolute;
+    top:50%; left:50%;
+    width:190%; height:190%;
+    object-fit:cover;
+    transform:translate(-50%,-50%) rotate(var(--rot, 0deg));
+    pointer-events:none;
+  }
+  .phone::after{
+    content:'';
+    position:absolute; inset:0;
+    background:
+      linear-gradient(180deg, rgba(5,7,12,0) 55%, rgba(5,7,12,0.5) 100%),
+      linear-gradient(0deg, rgba(5,7,12,0.18), rgba(5,7,12,0.18));
+    pointer-events:none;
+    z-index:1;
+  }
+  .phone::before{
+    content:'';
+    position:absolute; inset:0;
+    border-radius:32px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06);
+    z-index:2;
+    pointer-events:none;
+  }
+  .phone:active{ transform:scale(0.96) !important; }
+  .phone .chip{
+    position:absolute; left:50%; bottom:14px; transform:translateX(-50%) scale(0);
+    padding:5px 12px; border-radius:20px;
+    background:rgba(51,255,176,0.14);
+    border:1px solid rgba(51,255,176,0.5);
+    color:var(--mint);
+    font-family:'Sora',sans-serif; font-weight:700; font-size:11px;
+    transition:transform .3s cubic-bezier(.34,1.6,.64,1);
+    white-space:nowrap;
+    z-index:3;
+  }
+  .phone .chip.show{ transform:translateX(-50%) scale(1); }
+  .phone .check{
+    position:absolute; top:10px; right:10px;
+    width:22px;height:22px;border-radius:50%;
+    background:var(--mint);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0; transform:scale(0);
+    transition:all .3s cubic-bezier(.34,1.6,.64,1);
+    box-shadow:0 0 12px rgba(51,255,176,0.6);
+    z-index:3;
+  }
+  .phone .check.show{ opacity:1; transform:scale(1); }
+  .phone .check svg{width:12px;height:12px;}
+  .phone.pulse{ animation:pulse .5s ease; }
+  @keyframes pulse{
+    0%{ transform:scale(1); }
+    35%{ transform:scale(1.06); }
+    100%{ transform:scale(1); }
+  }
+
+  .ghost{
+    position:absolute; z-index:50;
+    width:34px;height:34px;border-radius:10px;
+    object-fit:cover;
+    box-shadow:0 0 20px rgba(51,255,176,0.8);
+    pointer-events:none;
+  }
+
+  .sheet-backdrop{
+    position:absolute; inset:0; z-index:30;
+    background:rgba(3,5,9,0.55);
+    backdrop-filter:blur(2px);
+    opacity:0; pointer-events:none;
+    transition:opacity .3s ease;
+  }
+  .sheet-backdrop.open{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:31;
+    background:linear-gradient(180deg, rgba(20,24,34,0.92), rgba(8,10,16,0.96));
+    border-top:1px solid var(--stroke);
+    border-radius:28px 28px 0 0;
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    padding:14px 20px calc(26px + env(safe-area-inset-bottom));
+    transform:translateY(105%);
+    transition:transform .4s cubic-bezier(.2,.9,.2,1);
+    box-shadow:0 -30px 60px -20px rgba(0,0,0,0.6);
+  }
+  .sheet.open{ transform:translateY(0); }
+  .grabber{
+    width:36px;height:4px;border-radius:3px;
+    background:rgba(255,255,255,0.18);
+    margin:0 auto 20px;
+  }
+  .cells{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:12px;
+  }
+  .cell{
+    position:relative;
+    padding:18px 4px;
+    border-radius:18px;
+    background:var(--glass);
+    border:1px solid var(--stroke);
+    text-align:center;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .cell:active{ transform:scale(0.95); }
+  .cell.selected{
+    border-color:var(--mint);
+    background:rgba(51,255,176,0.08);
+    box-shadow:0 0 24px rgba(51,255,176,0.18) inset, 0 0 20px rgba(51,255,176,0.1);
+  }
+  .cell .cap{
+    font-family:'Sora',sans-serif; font-weight:700; font-size:19px;
+  }
+  .cell.selected .cap{ color:var(--mint); }
+
+  .cart-overlay{
+    position:absolute; inset:0; z-index:40;
+    background:rgba(3,5,9,0.6);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    opacity:0; pointer-events:none;
+    transition:opacity .3s ease;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cart-overlay.open{ opacity:1; pointer-events:auto; }
+  .cart-modal{
+    position:relative;
+    width:86%; max-width:340px;
+    max-height:72%;
+    display:flex; flex-direction:column;
+    background:linear-gradient(180deg, rgba(24,29,40,0.94), rgba(9,11,17,0.97));
+    border:1px solid var(--stroke);
+    border-radius:30px;
+    box-shadow:0 40px 90px -20px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    transform:scale(0.82); opacity:0;
+    transition:transform .4s cubic-bezier(.2,.9,.2,1), opacity .3s ease;
+  }
+  .cart-overlay.open .cart-modal{ transform:scale(1); opacity:1; }
+  .cart-top{
+    display:flex; align-items:center; padding:18px 18px 6px;
+    flex:0 0 auto;
+  }
+  .back-btn{
+    width:40px;height:40px;border-radius:14px;
+    background:var(--glass); border:1px solid var(--stroke);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .back-btn:active{ transform:scale(0.9); }
+  .back-btn svg{ width:18px;height:18px; stroke:var(--ink); }
+
+  .cart-list{
+    flex:0 1 auto; overflow-y:auto; padding:10px 18px; display:flex; flex-direction:column; gap:12px;
+    min-height:70px;
+  }
+  .row{
+    display:flex; align-items:center; gap:14px;
+    padding:10px 14px;
+    border-radius:20px;
+    background:var(--glass);
+    border:1px solid var(--stroke-soft);
+    animation:rowIn .4s cubic-bezier(.2,.9,.2,1);
+  }
+  @keyframes rowIn{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .row .swatch{
+    width:44px;height:44px;border-radius:12px; flex:0 0 auto;
+    object-fit:cover;
+  }
+  .row .info{ flex:1; display:flex; flex-direction:column; gap:3px; }
+  .row .mem{ font-family:'Sora',sans-serif; font-weight:700; font-size:14px; }
+
+  .cart-bottom{
+    padding:14px 18px 18px;
+    border-top:1px solid var(--stroke-soft);
+    flex:0 0 auto;
+  }
+
+  .confirm-btn{
+    position:relative;
+    width:100%; height:58px; border-radius:20px;
+    background:linear-gradient(160deg, #45ffc0, #16c98a);
+    border:none;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    box-shadow:0 14px 30px -8px rgba(30,220,150,0.55);
+    transition:transform .15s ease, opacity .3s ease, box-shadow .3s ease;
+    overflow:hidden;
+  }
+  .confirm-btn:active{ transform:scale(0.97); }
+  .confirm-btn .next-label{
+    font-family:'Sora',sans-serif; font-weight:700; font-size:16px; letter-spacing:0.3px;
+    color:#04140d;
+  }
+  .confirm-btn.done{
+    opacity:0;
+    transform:scale(0.7);
+    box-shadow:none;
+    pointer-events:none;
+  }
+
+  .empty-hint{
+    flex:1; display:flex; align-items:center; justify-content:center;
+    opacity:0.25;
+  }
+  .empty-hint svg{ width:64px;height:64px; stroke:var(--ink); }
+
+  .home-indicator{
+    position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+    width:120px; height:5px; border-radius:3px;
+    background:rgba(255,255,255,0.35);
+    z-index:15;
+  }
+
+  .confetti-layer{
+    position:absolute; inset:0; z-index:61; pointer-events:none; overflow:hidden;
+  }
+  .confetto{
+    position:absolute; top:-24px;
+    opacity:0.98;
+    animation:fall linear forwards;
+    will-change:transform, opacity;
+  }
+  @keyframes fall{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); }
+    100%{ transform:translateY(var(--fall-y)) translateX(var(--drift)) rotate(var(--spin)); opacity:0.15; }
+  }
+
+  .success-layer{
+    position:absolute; inset:0; z-index:65;
+    display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .25s ease;
+  }
+  .success-layer.show{ opacity:1; }
+  .success-glow{
+    position:absolute;
+    width:260px; height:260px; border-radius:50%;
+    background:radial-gradient(circle, rgba(51,255,176,0.55) 0%, rgba(51,255,176,0.22) 35%, transparent 70%);
+    filter:blur(6px);
+    transform:scale(0.3);
+    transition:transform .6s cubic-bezier(.2,.9,.2,1);
+  }
+  .success-layer.show .success-glow{ transform:scale(1); animation:glowPulse 1.6s ease-in-out infinite; }
+  @keyframes glowPulse{
+    0%,100%{ filter:blur(6px) brightness(1); }
+    50%{ filter:blur(10px) brightness(1.3); }
+  }
+  .success-check{
+    position:relative;
+    width:96px; height:96px; border-radius:50%;
+    background:linear-gradient(160deg, #52ffc6, #16c98a);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 0 1px rgba(255,255,255,0.25) inset, 0 20px 60px -10px rgba(30,220,150,0.75);
+    transform:scale(0.2);
+    opacity:0;
+    transition:transform .5s cubic-bezier(.34,1.6,.64,1), opacity .3s ease;
+  }
+  .success-layer.show .success-check{ transform:scale(1); opacity:1; }
+  .success-check svg{ width:44px; height:44px; stroke:#04140d; stroke-width:3; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame" id="frame">
+    <div class="blob a"></div>
+    <div class="blob b"></div>
+
+    <div class="content">
+      <div class="topbar">
+        <div class="dot"></div>
+        <div class="cart-btn" id="cartBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="9" cy="21" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="21" r="1.4" fill="currentColor" stroke="none"/></svg>
+          <div class="cart-badge" id="cartBadge">0</div>
+        </div>
+      </div>
+      <h1 class="heading">Phone Packages</h1>
+      <div class="carousel" id="carousel"></div>
+    </div>
+    <div class="home-indicator"></div>
+
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <div class="sheet" id="sheet">
+      <div class="grabber"></div>
+      <div class="cells" id="cells"></div>
+    </div>
+
+    <div class="cart-overlay" id="cartOverlay">
+      <div class="cart-modal">
+        <div class="cart-top">
+          <div class="back-btn" id="backBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </div>
+        </div>
+        <div class="cart-list" id="cartList"></div>
+        <div class="cart-bottom" id="cartBottom">
+          <button class="confirm-btn" id="confirmBtn">
+            <span class="next-label">Next</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="confetti-layer" id="confettiLayer"></div>
+    <div class="success-layer" id="successLayer">
+      <div class="success-glow"></div>
+      <div class="success-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const models = [
+    { id:0, img:'data:image/png;base64,__PHONE1__', rot:-20 },
+    { id:1, img:'data:image/png;base64,__PHONE2__', rot:10 },
+    { id:2, img:'data:image/png;base64,__PHONE3__', rot:-16 },
+    { id:3, img:'data:image/png;base64,__PHONE4__', rot:-20 },
+  ];
+  const memOptions = [
+    { key:'256', cap:'256GB' },
+    { key:'512', cap:'512GB' },
+    { key:'1t',  cap:'1TB' },
+    { key:'2t',  cap:'2TB' },
+  ];
+
+  const state = {
+    selected:{},
+    inCart:{},
+    cart:[],
+    activePhone:null
+  };
+
+  const carousel = document.getElementById('carousel');
+  const sheet = document.getElementById('sheet');
+  const sheetBackdrop = document.getElementById('sheetBackdrop');
+  const cellsWrap = document.getElementById('cells');
+  const cartBtn = document.getElementById('cartBtn');
+  const cartBadge = document.getElementById('cartBadge');
+  const cartOverlay = document.getElementById('cartOverlay');
+  const cartList = document.getElementById('cartList');
+  const backBtn = document.getElementById('backBtn');
+  const confirmBtn = document.getElementById('confirmBtn');
+  const frame = document.getElementById('frame');
+  const confettiLayer = document.getElementById('confettiLayer');
+  const successLayer = document.getElementById('successLayer');
+
+  function renderPhones(){
+    carousel.innerHTML = '';
+    models.forEach(model=>{
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+
+      const phone = document.createElement('div');
+      phone.className = 'phone';
+      phone.dataset.id = model.id;
+      phone.style.setProperty('--rot', (model.rot||0)+'deg');
+
+      const memKey = state.selected[model.id];
+      const memLabel = memKey ? memOptions.find(m=>m.key===memKey) : null;
+
+      phone.innerHTML = `
+        <img class="photo" src="${model.img}" alt="">
+        <div class="chip ${memKey?'show':''}">${memLabel?memLabel.cap:''}</div>
+        <div class="check ${state.inCart[model.id]?'show':''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#04140d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+        </div>
+      `;
+
+      phone.addEventListener('click', ()=>onPhoneTap(model, phone));
+      slot.appendChild(phone);
+      carousel.appendChild(slot);
+    });
+    tiltPhones();
+  }
+
+  function onPhoneTap(model, el){
+    if(state.inCart[model.id]){
+      openCart();
+      return;
+    }
+    if(!state.selected[model.id]){
+      openSheet(model);
+    } else {
+      addToCart(model, el);
+    }
+  }
+
+  function openSheet(model){
+    state.activePhone = model.id;
+    cellsWrap.innerHTML = '';
+    memOptions.forEach(opt=>{
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.innerHTML = `<div class="cap">${opt.cap}</div>`;
+      cell.addEventListener('click', ()=>{
+        state.selected[model.id] = opt.key;
+        closeSheet();
+        renderPhones();
+      });
+      cellsWrap.appendChild(cell);
+    });
+    sheet.classList.add('open');
+    sheetBackdrop.classList.add('open');
+  }
+  function closeSheet(){
+    sheet.classList.remove('open');
+    sheetBackdrop.classList.remove('open');
+  }
+  sheetBackdrop.addEventListener('click', closeSheet);
+
+  function addToCart(model, phoneEl){
+    const memKey = state.selected[model.id];
+    state.cart.push({ phoneId:model.id, memKey, img:model.img });
+    state.inCart[model.id] = true;
+
+    const pr = phoneEl.getBoundingClientRect();
+    const cr = cartBtn.getBoundingClientRect();
+    const ghost = document.createElement('img');
+    ghost.className = 'ghost';
+    ghost.src = model.img;
+    ghost.style.left = (pr.left + pr.width/2 - 17) + 'px';
+    ghost.style.top = (pr.top + pr.height/2 - 17) + 'px';
+    document.body.appendChild(ghost);
+    requestAnimationFrame(()=>{
+      ghost.style.transition = 'all .55s cubic-bezier(.3,.6,.3,1)';
+      ghost.style.left = (cr.left + cr.width/2 - 6) + 'px';
+      ghost.style.top = (cr.top + cr.height/2 - 6) + 'px';
+      ghost.style.width = '12px';
+      ghost.style.height = '12px';
+      ghost.style.opacity = '0.3';
+    });
+    setTimeout(()=>{
+      ghost.remove();
+      updateBadge();
+      phoneEl.classList.add('pulse');
+      setTimeout(()=>phoneEl.classList.remove('pulse'), 500);
+    }, 560);
+
+    renderPhones();
+  }
+
+  function updateBadge(){
+    cartBadge.textContent = state.cart.length;
+    if(state.cart.length>0){ cartBadge.classList.add('show'); }
+    else { cartBadge.classList.remove('show'); }
+  }
+
+  function tiltPhones(){
+    const center = carousel.scrollLeft + carousel.clientWidth/2;
+    document.querySelectorAll('.phone').forEach(p=>{
+      const slot = p.parentElement;
+      const mid = slot.offsetLeft + slot.clientWidth/2;
+      const dist = (mid - center) / (carousel.clientWidth/2);
+      const clamped = Math.max(-1, Math.min(1, dist));
+      const rotY = clamped * -22;
+      const scale = 1 - Math.min(0.16, Math.abs(clamped)*0.16);
+      const op = 1 - Math.min(0.55, Math.abs(clamped)*0.55);
+      p.style.transform = `rotateY(${rotY}deg) scale(${scale})`;
+      p.style.opacity = op;
+    });
+  }
+  carousel.addEventListener('scroll', ()=>requestAnimationFrame(tiltPhones));
+  window.addEventListener('resize', tiltPhones);
+
+  function openCart(){
+    renderCart();
+    cartOverlay.classList.add('open');
+  }
+  function closeCart(){
+    cartOverlay.classList.remove('open');
+    confirmBtn.classList.remove('done');
+  }
+  cartBtn.addEventListener('click', openCart);
+  backBtn.addEventListener('click', closeCart);
+  cartOverlay.addEventListener('click', (e)=>{
+    if(e.target === cartOverlay) closeCart();
+  });
+
+  function renderCart(){
+    cartList.innerHTML = '';
+    if(state.cart.length===0){
+      cartList.innerHTML = `<div class="empty-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 8H6"/></svg>
+      </div>`;
+      return;
+    }
+    state.cart.forEach(item=>{
+      const mem = memOptions.find(m=>m.key===item.memKey);
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = `
+        <img class="swatch" src="${item.img}" alt="">
+        <div class="info">
+          <div class="mem">${mem.cap}</div>
+        </div>
+      `;
+      cartList.appendChild(row);
+    });
+  }
+
+  confirmBtn.addEventListener('click', ()=>{
+    if(state.cart.length===0 || confirmBtn.classList.contains('done')) return;
+    confirmBtn.classList.add('done');
+    launchConfetti();
+    successLayer.classList.add('show');
+
+    setTimeout(()=>{
+      successLayer.classList.remove('show');
+      closeCart();
+      state.cart = [];
+      state.inCart = {};
+      state.selected = {};
+      updateBadge();
+      renderPhones();
+    }, 2200);
+  });
+
+  function launchConfetti(){
+    const colors = ['#33ffb0','#8a6bff','#4fd6ff','#ffb84f','#ff6bd6','#ffe14f','#ff5c7a','#ffffff'];
+    const w = frame.clientWidth;
+    const h = frame.clientHeight;
+
+    function burst(count, opts){
+      for(let i=0;i<count;i++){
+        const el = document.createElement('div');
+        el.className = 'confetto';
+        const x = Math.random()*w;
+        const color = colors[Math.floor(Math.random()*colors.length)];
+        const isRibbon = Math.random() < 0.28;
+        const isCircle = !isRibbon && Math.random() < 0.5;
+        const size = 6 + Math.random()*7;
+        const fallY = h + 80 + Math.random()*40;
+        const drift = (Math.random()-0.5) * 220;
+        const spin = (Math.random()>0.5?1:-1) * (420 + Math.random()*720);
+        const dur = (opts.durMin||1.9) + Math.random()*(opts.durRange||2.0);
+        const delay = Math.random()*(opts.delayRange||0.6) + (opts.delayBase||0);
+
+        el.style.left = x+'px';
+        el.style.background = color;
+        el.style.boxShadow = `0 0 ${6+Math.random()*8}px ${color}`;
+
+        if(isRibbon){
+          el.style.width = (size*0.5)+'px';
+          el.style.height = (size*2.6)+'px';
+          el.style.borderRadius = '2px';
+        } else if(isCircle){
+          el.style.width = size+'px';
+          el.style.height = size+'px';
+          el.style.borderRadius = '50%';
+        } else {
+          el.style.width = size+'px';
+          el.style.height = (size*0.75)+'px';
+          el.style.borderRadius = '2px';
+        }
+
+        el.style.setProperty('--fall-y', fallY+'px');
+        el.style.setProperty('--drift', drift+'px');
+        el.style.setProperty('--spin', spin+'deg');
+        el.style.animationDuration = dur+'s';
+        el.style.animationDelay = delay+'s';
+        confettiLayer.appendChild(el);
+        el.addEventListener('animationend', ()=>el.remove());
+      }
+    }
+
+    burst(90, {durMin:2.0, durRange:1.6, delayRange:0.5});
+    setTimeout(()=>burst(60, {durMin:1.8, durRange:1.6, delayRange:0.6}), 220);
+    setTimeout(()=>burst(40, {durMin:1.7, durRange:1.4, delayRange:0.5}), 480);
+  }
+
+  renderPhones();
+  updateBadge();
+})();
+</script>
+</body>
+</html>
